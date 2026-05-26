@@ -16,11 +16,11 @@ import tool.Action;
 public class TestRegistAction extends Action {
 
     @Override
-    public void execute(HttpServletRequest req, HttpServletResponse res) throws Exception {
+    public void execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
         // 1. ログインチェック
-        Teacher teacher = (Teacher) req.getSession().getAttribute("user");
+        Teacher teacher = (Teacher) request.getSession().getAttribute("user");
         if (teacher == null) {
-            req.getRequestDispatcher("/scoremanager/main/login.jsp").forward(req, res);
+            request.getRequestDispatcher("/scoremanager/main/login.jsp").forward(request, response);
             return;
         }
 
@@ -36,14 +36,14 @@ public class TestRegistAction extends Action {
         List<Integer> entYearSet = studentDao.filterEntYear(school);
 
         // 3. リクエスト属性にセット
-        req.setAttribute("class_num_set", classList);
-        req.setAttribute("subject_list", subjectList);
-        req.setAttribute("ent_year_set", entYearSet);
+        request.setAttribute("class_num_set", classList);
+        request.setAttribute("subject_list", subjectList);
+        request.setAttribute("ent_year_set", entYearSet);
         
         // パラメータが飛んできていれば値を保持
-        req.setAttribute("student_no", req.getParameter("student_no"));
+        request.setAttribute("student_no", request.getParameter("student_no"));
 
         // 4. JSPへフォワード
-        req.getRequestDispatcher("/scoremanager/main/test_regist.jsp").forward(req, res);
+        request.getRequestDispatcher("/scoremanager/main/test_regist.jsp").forward(request, response);
     }
 }

@@ -33,6 +33,7 @@ public class SubjectListAction extends Action {
         List<Subject> list = dao.filter(school);
 
         request.setAttribute("list", list);
+        request.setAttribute("count", list.size()); 
 
         request.getRequestDispatcher("/scoremanager/main/subject_list.jsp")
                .forward(request, response);

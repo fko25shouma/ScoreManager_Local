@@ -8,7 +8,7 @@ import tool.Action;
 public class LoginAction extends Action {
 
     @Override
-    public void execute(HttpServletRequest req, HttpServletResponse resp) throws Exception {
-        req.getRequestDispatcher("/scoremanager/main/login.jsp").forward(req, resp);
+    public void execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        request.getRequestDispatcher("/scoremanager/main/login.jsp").forward(request, response);
     }
 }

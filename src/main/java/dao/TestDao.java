@@ -3,6 +3,7 @@ package dao;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 import java.util.List;
 
 import bean.School;
@@ -126,4 +127,169 @@ public class TestDao extends Dao {
         }
         return list;
     }
+    
+    public List<Test> filter(
+            School school,
+            String entYear,
+            String classNum,
+            String subjectCd,
+            String num,
+            String studentNo
+    ) throws Exception {
+
+        List<Test> list = new ArrayList<>();
+
+        StringBuilder sql = new StringBuilder("""
+            SELECT
+                t.STUDENT_NO,
+                t.SUBJECT_CD,
+                t.SCHOOL_CD,
+                t.NO,
+                t.POINT,
+                t.CLASS_NUM,
+                s.NAME AS STUDENT_NAME,
+                sub.NAME AS SUBJECT_NAME
+            FROM TEST t
+            JOIN STUDENT s
+              ON t.STUDENT_NO = s.NO
+             AND t.SCHOOL_CD = s.SCHOOL_CD
+            JOIN SUBJECT sub
+              ON t.SUBJECT_CD = sub.CD
+             AND t.SCHOOL_CD = sub.SCHOOL_CD
+            WHERE t.SCHOOL_CD = ?
+            """);
+
+        // ▼ 動的条件追加
+        if (entYear != null && !entYear.isBlank()) {
+            sql.append(" AND s.ENT_YEAR = ? ");
+        }
+        if (classNum != null && !classNum.isBlank()) {
+            sql.append(" AND s.CLASS_NUM = ? ");
+        }
+        if (subjectCd != null && !subjectCd.isBlank()) {
+            sql.append(" AND t.SUBJECT_CD = ? ");
+        }
+        if (num != null && !num.isBlank()) {
+            sql.append(" AND t.NO = ? ");
+        }
+        if (studentNo != null && !studentNo.isBlank()) {
+            sql.append(" AND t.STUDENT_NO = ? ");
+        }
+
+        sql.append(" ORDER BY t.STUDENT_NO, t.NO ");
+
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql.toString())) {
+
+            int idx = 1;
+            ps.setString(idx++, school.getCd());
+
+            if (entYear != null && !entYear.isBlank()) {
+                ps.setString(idx++, entYear);
+            }
+            if (classNum != null && !classNum.isBlank()) {
+                ps.setString(idx++, classNum);
+            }
+            if (subjectCd != null && !subjectCd.isBlank()) {
+                ps.setString(idx++, subjectCd);
+            }
+            if (num != null && !num.isBlank()) {
+                ps.setInt(idx++, Integer.parseInt(num));
+            }
+            if (studentNo != null && !studentNo.isBlank()) {
+                ps.setString(idx++, studentNo);
+            }
+
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                Test t = new Test();
+
+                Student stu = new Student();
+                stu.setNo(rs.getString("STUDENT_NO"));
+                stu.setName(rs.getString("STUDENT_NAME"));
+                stu.setClassNum(rs.getString("CLASS_NUM"));
+
+                Subject sub = new Subject();
+                sub.setCd(rs.getString("SUBJECT_CD"));
+                sub.setName(rs.getString("SUBJECT_NAME"));
+                sub.setSchoolCd(school.getCd());
+
+                t.setStudent(stu);
+                t.setSubject(sub);
+                t.setSchool(school);
+                t.setNo(rs.getInt("NO"));
+                t.setPoint(rs.getInt("POINT"));
+                t.setClassNum(rs.getString("CLASS_NUM"));
+
+                list.add(t);
+            }
+        }
+
+        return list;
+    }
+    public boolean saveOrUpdate(List<Test> list) {
+        try (Connection con = getConnection()) {
+            con.setAutoCommit(false);
+
+            for (Test t : list) {
+                if (!saveOrUpdate(t, con)) {
+                    con.rollback();
+                    return false;
+                }
+            }
+
+            con.commit();
+            return true;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
+    private boolean saveOrUpdate(Test test, Connection con) throws Exception {
+
+        // 既存データチェック
+        String checkSql = """
+            SELECT COUNT(*) FROM TEST
+            WHERE STUDENT_NO = ? AND SUBJECT_CD = ? AND SCHOOL_CD = ? AND NO = ?
+        """;
+
+        try (PreparedStatement ps = con.prepareStatement(checkSql)) {
+            ps.setString(1, test.getStudent().getNo());
+            ps.setString(2, test.getSubject().getCd());
+            ps.setString(3, test.getSchool().getCd());
+            ps.setInt(4, test.getNo());
+
+            ResultSet rs = ps.executeQuery();
+            rs.next();
+
+            boolean exists = rs.getInt(1) > 0;
+
+            if (exists) {
+                // UPDATE
+                String updateSql = """
+                    UPDATE TEST SET POINT = ?
+                    WHERE STUDENT_NO = ? AND SUBJECT_CD = ? AND SCHOOL_CD = ? AND NO = ?
+                """;
+
+                try (PreparedStatement ups = con.prepareStatement(updateSql)) {
+                    ups.setInt(1, test.getPoint());
+                    ups.setString(2, test.getStudent().getNo());
+                    ups.setString(3, test.getSubject().getCd());
+                    ups.setString(4, test.getSchool().getCd());
+                    ups.setInt(5, test.getNo());
+                    return ups.executeUpdate() == 1;
+                }
+
+            } else {
+                // INSERT
+                return save(test, con);
+            }
+        }
+    }
+
+
 }

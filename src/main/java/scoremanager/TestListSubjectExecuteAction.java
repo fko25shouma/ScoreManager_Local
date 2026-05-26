@@ -17,34 +17,34 @@ import tool.Action;
 public class TestListSubjectExecuteAction extends Action {
 
     @Override
-    public void execute(HttpServletRequest req, HttpServletResponse res) throws Exception {
+    public void execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
 
-        HttpSession session = req.getSession();
+        HttpSession session = request.getSession();
         Teacher teacher = (Teacher) session.getAttribute("user");
 
         if (teacher == null) {
-            req.getRequestDispatcher("/scoremanager/main/login.jsp").forward(req, res);
+            request.getRequestDispatcher("/scoremanager/main/login.jsp").forward(request, response);
             return;
         }
 
-        String entYearStr = req.getParameter("entYear");
-        if (entYearStr == null) entYearStr = req.getParameter("ent_year");
+        String entYearStr = request.getParameter("entYear");
+        if (entYearStr == null) entYearStr = request.getParameter("ent_year");
 
-        String classNum = req.getParameter("classNum");
-        if (classNum == null) classNum = req.getParameter("class_num");
+        String classNum = request.getParameter("classNum");
+        if (classNum == null) classNum = request.getParameter("class_num");
 
-        String subjectCd = req.getParameter("subjectCd");
-        if (subjectCd == null) subjectCd = req.getParameter("subject_cd");
+        String subjectCd = request.getParameter("subjectCd");
+        if (subjectCd == null) subjectCd = request.getParameter("subject_cd");
 
         try {
             if (entYearStr == null || entYearStr.isEmpty() || subjectCd == null || subjectCd.isEmpty()) {
-                req.setAttribute("error", "必須項目（年度、クラス、科目）を選択してください");
+                request.setAttribute("error", "必須項目（年度、クラス、科目）を選択してください");
                 
                 // 検索画面に戻る際、プルダウンが崩れないよう動的データを再セットします
                 StudentDao sDao = new StudentDao();
-                req.setAttribute("ent_year_set", sDao.filterEntYear(teacher.getSchool()));
+                request.setAttribute("ent_year_set", sDao.filterEntYear(teacher.getSchool()));
                 
-                req.getRequestDispatcher("/scoremanager/main/test_list.jsp").forward(req, res);
+                request.getRequestDispatcher("/scoremanager/main/test_list.jsp").forward(request, response);
                 return;
             }
 
@@ -57,20 +57,20 @@ public class TestListSubjectExecuteAction extends Action {
                 TestListSubjectDao dao = new TestListSubjectDao();
                 List<TestListSubject> list = dao.filter(entYear, classNum.trim(), subject, teacher.getSchool());
 
-                req.setAttribute("subject", subject);
-                req.setAttribute("entYear", entYear);
-                req.setAttribute("classNum", classNum);
-                req.setAttribute("list", list);
+                request.setAttribute("subject", subject);
+                request.setAttribute("entYear", entYear);
+                request.setAttribute("classNum", classNum);
+                request.setAttribute("list", list);
             } else {
-                req.setAttribute("error", "科目情報が正しく取得できませんでした");
+                request.setAttribute("error", "科目情報が正しく取得できませんでした");
             }
 
         } catch (NumberFormatException e) {
-            req.setAttribute("error", "入学年度の形式が不正です");
+            request.setAttribute("error", "入学年度の形式が不正です");
         } catch (Exception e) {
-            req.setAttribute("error", e.getMessage());
+            request.setAttribute("error", e.getMessage());
         }
 
-        req.getRequestDispatcher("/scoremanager/main/test_list_subject.jsp").forward(req, res);
+        request.getRequestDispatcher("/scoremanager/main/test_list_subject.jsp").forward(request, response);
     }
 }

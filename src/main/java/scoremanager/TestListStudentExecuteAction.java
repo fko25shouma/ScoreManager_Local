@@ -20,18 +20,18 @@ import dao.TestListStudentDao;
 public class TestListStudentExecuteAction extends HttpServlet {
 
     @Override
-    protected void doPost(HttpServletRequest req, HttpServletResponse resp)
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        HttpSession session = req.getSession();
+        HttpSession session = request.getSession();
         Teacher teacher = (Teacher) session.getAttribute("user");
 
         if (teacher == null) {
-            resp.sendRedirect(req.getContextPath() + "/login.jsp");
+            response.sendRedirect(request.getContextPath() + "/login.jsp");
             return;
         }
 
-        String studentNo = req.getParameter("studentNo");
+        String studentNo = request.getParameter("studentNo");
 
         try {
             // 学生の存在を確認
@@ -67,23 +67,23 @@ public class TestListStudentExecuteAction extends HttpServlet {
                     }
                 }
                 // 計算結果をJSPへ渡す
-                req.setAttribute("avg_map", avgMap);
+                request.setAttribute("avg_map", avgMap);
                 // ==================================================
                 // ▲ 追加ここまで ▲
                 // ==================================================
 
-                req.setAttribute("student", student);
-                req.setAttribute("list", list);
+                request.setAttribute("student", student);
+                request.setAttribute("list", list);
             } else {
-                req.setAttribute("error", "学生情報が見つかりませんでした");
+                request.setAttribute("error", "学生情報が見つかりませんでした");
             }
 
         } catch (Exception e) {
             e.printStackTrace();
-            req.setAttribute("error", "システムエラーが発生しました");
+            request.setAttribute("error", "システムエラーが発生しました");
         }
 
         // パス構成：webapp/scoremanager/main/test_list_student.jsp
-        req.getRequestDispatcher("/scoremanager/main/test_list_student.jsp").forward(req, resp);
+        request.getRequestDispatcher("/scoremanager/main/test_list_student.jsp").forward(request, response);
     }
 }

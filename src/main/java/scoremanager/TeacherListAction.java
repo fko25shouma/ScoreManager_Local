@@ -31,6 +31,7 @@ public class TeacherListAction extends Action {
         List<Teacher> list = dao.filter(school);
 
         request.setAttribute("list", list);
+        request.setAttribute("count", list.size()); 
 
         request.getRequestDispatcher("/scoremanager/main/teacher_list.jsp")
                .forward(request, response);

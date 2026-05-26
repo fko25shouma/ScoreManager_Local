@@ -7,10 +7,10 @@ import tool.Action;
 
 public class MenuAction extends Action {
     @Override
-    public void execute(HttpServletRequest req, HttpServletResponse resp) throws Exception {
+    public void execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
     	
         // メニュー画面へフォワード
     	
-        req.getRequestDispatcher("/scoremanager/main/menu.jsp").forward(req, resp);
+        request.getRequestDispatcher("/scoremanager/main/menu.jsp").forward(request, response);
     }
 }

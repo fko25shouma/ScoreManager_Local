@@ -23,6 +23,11 @@
             <div class="alert alert-warning">成績情報が存在しません</div>
         </c:when>
         <c:when test="${not empty list}">
+        	★ CSV出力ボタン（学生別） 
+			<form action="TestCsvExport.action" method="post" class="text-end mb-3">
+			    <input type="hidden" name="student_no" value="${student.no}">
+			    <button type="submit" class="btn btn-outline-primary">CSV出力</button>
+			</form>
             <div class="card shadow-sm">
                 <div class="card-body p-0">
                     <table class="table table-hover mb-0">

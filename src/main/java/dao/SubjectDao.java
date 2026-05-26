@@ -103,4 +103,29 @@ public class SubjectDao extends Dao {
         }
         return false;
     }
+    
+ // ▼ 一括削除用：学校コード＋科目コードで削除
+    public boolean deleteByCd(String schoolCd, String cd) {
+
+        String sql = """
+            DELETE FROM SUBJECT
+            WHERE TRIM(SCHOOL_CD) = ?
+              AND TRIM(CD) = ?
+            """;
+
+        try (Connection con = getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+
+            ps.setString(1, schoolCd != null ? schoolCd.trim() : "");
+            ps.setString(2, cd != null ? cd.trim() : "");
+
+            return ps.executeUpdate() == 1;
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
 }

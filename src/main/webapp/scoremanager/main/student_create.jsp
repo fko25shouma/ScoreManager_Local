@@ -13,11 +13,11 @@
 
     <form action="StudentCreateExecute.action" method="post" class="px-4">
 
-        <div class="mb-4">
+        <div class=\"mb-4\">
             <label class="form-label fw-bold">入学年度</label>
             <select name="ent_year" class="form-select">
-                <option value="">---------</option>
-                <%-- 固定のループ処理を廃止し、データベースから取得した実データの一覧に切り替えます --%>
+                <option value="">選択してください</option>
+                <%-- Actionクラスで自動マージ・生成された入学年度セットをループ展開します --%>
                 <c:forEach var="year" items="${ent_year_set}">
                     <option value="${year}" ${ent_year == year ? "selected" : ""}>${year}</option>
                 </c:forEach>
@@ -30,6 +30,7 @@
 
         <div class="mb-4">
             <label class="form-label fw-bold">学生番号</label>
+            <%-- 入力不備による差し戻し時にも入力値が消えないようvalue値を設定しています --%>
             <input type="text" name="no" class="form-control"
                    value="${no}" placeholder="学生番号を入力してください">
 
@@ -51,7 +52,8 @@
         <div class="mb-4">
             <label class="form-label fw-bold">クラス</label>
             <select name="class_num" class="form-select">
-                <option value="">---------</option>
+                <option value="">選択してください</option>
+                <%-- データベースに登録されている有効なクラス一覧をループ出力します --%>
                 <c:forEach var="num" items="${class_num_set}">
                     <option value="${num}" ${class_num == num ? "selected" : ""}>${num}</option>
                 </c:forEach>
@@ -64,10 +66,12 @@
 
         <div class="mt-4">
             <button type="submit" class="btn btn-secondary px-4">登録</button>
-            <a href="StudentList.action" class="btn btn-outline-secondary px-4 ms-2">戻る</a>
         </div>
+
     </form>
 </section>
-</body>
 </div>
+
 <jsp:include page="/footer.jsp" />
+</body>
+</html>
