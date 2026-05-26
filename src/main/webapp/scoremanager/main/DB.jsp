@@ -228,6 +228,7 @@ try {
 <body>
 
 <h2>得点管理システム - データベース管理サイト</h2>
+<h3>これにより、H2 Databaseを開かなくても編集ができます</h3>
 
 <% if (successMessage != null) { %>
     <div class="message-box message-success"><%= successMessage %></div>

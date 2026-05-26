@@ -44,7 +44,7 @@ public class TestListStudentExecuteAction extends HttpServlet {
                 List<TestListStudent> list = dao.filter(student);
                 
                 // ==================================================
-                // ▼ ここから追加：複数回ある科目の平均点計算ロジック ▼
+                // 追加機能として複数回ある科目の平均点計算を追加しました。（学校の基準に合わせた）
                 // ==================================================
                 java.util.Map<String, Integer> sumMap = new java.util.LinkedHashMap<>();
                 java.util.Map<String, Integer> countMap = new java.util.LinkedHashMap<>();
@@ -69,7 +69,7 @@ public class TestListStudentExecuteAction extends HttpServlet {
                 // 計算結果をJSPへ渡す
                 request.setAttribute("avg_map", avgMap);
                 // ==================================================
-                // ▲ 追加ここまで ▲
+                // 追加ここまで 
                 // ==================================================
 
                 request.setAttribute("student", student);

@@ -73,14 +73,14 @@
                                         </td>
                                     </c:forEach>
 
-                                    <%-- ▼ 追加：総合評価（平均点＆ランク表示） --%>
+                                    <%-- 追加機能：総合評価（平均点＆ランク表示） --%>
                                     <td class="text-center align-middle">
                                         <c:choose>
                                             <c:when test="${count > 0}">
                                                 <%-- 平均点を計算し、integerOnly="true" で小数点を切り捨てる --%>
                                                 <fmt:parseNumber value="${sum / count}" integerOnly="true" var="avg" />
                                                 
-                                                <%-- ランクの判定 --%>
+                                                <%-- ランクの判定。ここでは学校の基準に合わせています。--%>
                                                 <c:choose>
                                                     <c:when test="${avg >= 90}">
                                                         ${avg}点 <span class="badge bg-warning ms-1">秀</span>

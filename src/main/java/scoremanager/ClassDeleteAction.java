@@ -23,7 +23,7 @@ public class ClassDeleteAction extends Action {
 
         request.setAttribute("cd", class_num.getClass_num());
 
-        request.getRequestDispatcher("scoremanager/main/subject_delete.jsp")
+        request.getRequestDispatcher("scoremanager/main/class_delete.jsp")
                .forward(request, response);
     }
 }
