@@ -1,0 +1,11 @@
+<Context reloadable="true">
+    <Resource
+        name="jdbc/ScoreDatabase"
+        auth="Container"
+        type="javax.sql.DataSource"
+        driverClassName="org.h2.Driver"
+        url="jdbc:h2:/Users/s_sakaki/ScoreDatabase;AUTO_SERVER=TRUE"
+        username="sa"
+        password=""
+    />
+</Context>
